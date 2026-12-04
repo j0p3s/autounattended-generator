@@ -97,6 +97,8 @@ button.link:hover{text-decoration:underline;background:none}
 .sum p{margin:4px 0}
 footer{border-top:1px solid var(--bd);color:var(--mut);font-size:.85rem;padding:16px 0 28px}
 footer p{margin:4px 0}
+.pwwrap{display:flex;gap:6px;align-items:center}.pwwrap input{flex:1;min-width:0}.pwtog{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -120,6 +122,7 @@ footer p{margin:4px 0}
 <main class="wrap"><div id="impbox"></div><div id="panel" role="tabpanel" tabindex="-1"></div></main>
 <footer><div class="wrap">
   <p id="f1">Independent project, not affiliated with or endorsed by Winhance (memstechtips). It does not produce Winhance's official file: it generates a standard <code>autounattend.xml</code> with embedded scripts that apply equivalent tweaks. Always review the XML before using it.</p>
+  <p id="ver" style="opacity:.6;font-size:.85em">v1.1.0</p>
   <p id="f2">An answer file can erase disks and create accounts. Test in a virtual machine first. Use at your own risk.</p>
 </div></footer>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -877,6 +880,7 @@ const PT={
  "Transparency effects":"Efeitos de transparência",
  "Enabled":"Ativados",
  "Disabled":"Desativados",
+ "Show":"Mostrar","Hide":"Ocultar",
  "Disable Windows animations":"Desativar animações do Windows",
  "Desktop icons":"Ícones do ambiente de trabalho",
  "Show \"This PC\"":"Mostrar «Este PC»",
@@ -1286,9 +1290,11 @@ const byId=id=>allOpts().find(o=>o.id===id);
 /* the defaults for language, keyboard and time zone follow this browser (en-US, US keyboard and "ask" otherwise) */
 {const b=browserLocale();for(const k of ['lang','kbd','tz'])if(b[k])byId(k).def=b[k]}
 function defaults(){S={};for(const o of allOpts())S[o.id]=o.def}
-function save(){try{localStorage.setItem('wh-autounattend',JSON.stringify(S))}catch(e){}}
+/* passwords are never written to localStorage */
+const isSecret=k=>{const o=byId(k);return !!o&&o.type==='password'};
+function save(){try{const c={};for(const k of Object.keys(S))if(!isSecret(k))c[k]=S[k];localStorage.setItem('wh-autounattend',JSON.stringify(c))}catch(e){}}
 function load(){try{const j=JSON.parse(localStorage.getItem('wh-autounattend')||'null');if(j)merge(j)}catch(e){}}
-function merge(j){for(const k of Object.keys(j)){const o=byId(k);if(o&&typeof j[k]===typeof o.def)S[k]=j[k]}}
+function merge(j){for(const k of Object.keys(j)){const o=byId(k);if(o&&o.type!=='password'&&typeof j[k]===typeof o.def)S[k]=j[k]}}
 const tweakOpt=o=>o.fx&&o.type!=='text';
 function applyPreset(p){
  for(const o of allOpts())if(tweakOpt(o))S[o.id]=o.def;
@@ -1433,8 +1439,13 @@ function field(o){
   inp.value=v;
   return el('div',{class:'row full'},head,inp);
  }else{
-  inp=el('input',{id:fid,type:o.type==='password'?'password':'text',autocomplete:'off',spellcheck:'false',onchange:e=>{S[o.id]=e.target.value.trim();save();refresh()}});
+  const pw=o.type==='password';
+  inp=el('input',{id:fid,type:pw?'password':'text',autocomplete:pw?'new-password':'off',spellcheck:'false',onchange:e=>{S[o.id]=pw?e.target.value:e.target.value.trim();save();refresh()}});
   inp.value=v;
+  if(pw){
+   const tg=el('button',{type:'button',class:'pwtog','aria-controls':fid,'aria-pressed':'false',onclick:()=>{const h=inp.type==='password';inp.type=h?'text':'password';tg.textContent=tr(h?'Hide':'Show');tg.setAttribute('aria-pressed',String(h))}},tr('Show'));
+   return el('div',{class:'row'},head,el('span',{class:'pwwrap'},inp,tg));
+  }
  }
  return el('div',{class:'row'},head,inp);
 }
@@ -2367,7 +2378,7 @@ function applyChrome(){
  $('#lang').value=LANG;
 }
 function setLang(l){
- LANG=langCode(l);
+ LANG=langCode(l);document.documentElement.lang=LANG;
  try{localStorage.setItem('wh-lang',LANG)}catch(e){}
  applyChrome();refresh();
 }
