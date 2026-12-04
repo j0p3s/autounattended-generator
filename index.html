@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1318" media="(prefers-color-scheme: dark)">
 <title>autounattend.xml Generator</title>
 <meta name="description" content="Interactive autounattend.xml generator for Windows 10/11 with Winhance-inspired options.">
 <style>
@@ -99,9 +101,12 @@ footer{border-top:1px solid var(--bd);color:var(--mut);font-size:.85rem;padding:
 footer p{margin:4px 0}
 .pwwrap{display:flex;gap:6px;align-items:center}.pwwrap input{flex:1;min-width:0}.pwtog{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:999;padding:8px 16px;background:var(--ac);color:var(--acx);border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
+@media (pointer:coarse){button,select,input,textarea{min-height:44px}#tabs button{min-height:44px}}
 </style>
 </head>
 <body>
+<a href="#panel" class="skip" id="skip">Skip to content</a>
 <header><div class="wrap">
   <h1 id="h1"><code>autounattend.xml</code> Generator</h1>
   <p class="sub" id="sub">Configure Windows 10/11 in tabs (installation, account, privacy, performance, theme, apps…) with options inspired by Winhance. Everything runs in your browser; nothing is uploaded anywhere.</p>
@@ -122,7 +127,7 @@ footer p{margin:4px 0}
 <main class="wrap"><div id="impbox"></div><div id="panel" role="tabpanel" tabindex="-1"></div></main>
 <footer><div class="wrap">
   <p id="f1">Independent project, not affiliated with or endorsed by Winhance (memstechtips). It does not produce Winhance's official file: it generates a standard <code>autounattend.xml</code> with embedded scripts that apply equivalent tweaks. Always review the XML before using it.</p>
-  <p id="ver" style="opacity:.6;font-size:.85em">v1.1.0</p>
+  <p id="ver" style="opacity:.6;font-size:.85em">v1.2.0</p>
   <p id="f2">An answer file can erase disks and create accounts. Test in a virtual machine first. Use at your own risk.</p>
 </div></footer>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -880,7 +885,7 @@ const PT={
  "Transparency effects":"Efeitos de transparência",
  "Enabled":"Ativados",
  "Disabled":"Desativados",
- "Show":"Mostrar","Hide":"Ocultar",
+ "Skip to content":"Saltar para o conteúdo","Show":"Mostrar","Hide":"Ocultar",
  "Disable Windows animations":"Desativar animações do Windows",
  "Desktop icons":"Ícones do ambiente de trabalho",
  "Show \"This PC\"":"Mostrar «Este PC»",
@@ -2363,7 +2368,7 @@ const langCode=v=>{
  const m=UILANGS.find(l=>l.code===v||l.html.toLowerCase()===v)||UILANGS.find(l=>l.code===v.split('-')[0]);
  return m?m.code:'en';
 };
-const CHROME_HTML=['h1','sub','f1','f2'].map(id=>[id,$('#'+id).innerHTML.trim()]);
+const CHROME_HTML=['h1','sub','f1','f2','skip'].map(id=>[id,$('#'+id).innerHTML.trim()]);
 const CHROME_TXT=['b-rec','b-gam','b-min','b-impx','b-imp','b-exp','b-rst','b-th'].map(id=>[id,$('#'+id).textContent.trim()]);
 const CHROME_TTL=['b-rec','b-gam','b-min','b-impx','b-th'].map(id=>[id,$('#'+id).getAttribute('title')]);
 const TITLE_BASE=document.title;
